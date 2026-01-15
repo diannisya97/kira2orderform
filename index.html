@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kira-Kira Memories Order Form</title>
+
+    <!-- Fonts: Roboto -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Icons: Material Design Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.2.96/css/materialdesignicons.min.css" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Leaflet Geocoder CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            300: '#9fb3c8',
+                            400: '#829ab1',
+                            500: '#627d98',
+                            600: '#486581',
+                            700: '#334e68',
+                            800: '#243b53',
+                            900: '#102a43',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f0f4f8;
+            /* Very light slate/blue gray */
+        }
+
+        .form-input {
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            transform: translateY(-1px);
+        }
+
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Leaflet Z-Index and Search Control Fixes */
+        .leaflet-container {
+            z-index: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .leaflet-control-geocoder {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1) !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+        }
+
+        .leaflet-control-geocoder-icon {
+            border-radius: 8px 0 0 8px !important;
+        }
+
+        .leaflet-control-geocoder-form input {
+            padding: 8px 12px !important;
+            font-size: 14px !important;
+            border-radius: 0 8px 8px 0 !important;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased min-h-screen flex flex-col items-center py-6 sm:py-12 px-4">
+
+    <!-- Header / Brand -->
+    <div class="text-center mb-8 animate-fade-in-down">
+        <h1 class="text-3xl font-bold text-slate-800 tracking-tight flex items-center justify-center gap-2">
+            <span class="mdi mdi-camera-iris text-brand-600"></span> Kira-Kira Memories
+        </h1>
+        <p class="text-slate-500 mt-2 font-light">Capture your special moments</p>
+    </div>
+
+    <!-- Main Card -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+
+        <!-- Payment Info Section (Top Highlight) -->
+        <div class="bg-brand-50 p-6 border-b border-brand-100">
+            <div class="flex items-start gap-4">
+                <div class="bg-brand-600 rounded-full p-2 text-white shrink-0">
+                    <span class="mdi mdi-credit-card-outline text-2xl"></span>
+                </div>
+                <div class="flex-1">
+                    <h3
+                        class="text-sm font-bold text-brand-800 border-b border-brand-200 pb-1 mb-2 uppercase tracking-wide">
+                        Info Pembayaran DP</h3>
+                    <p class="text-slate-600 text-sm mb-1">Bank BRI</p>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="rek-number"
+                            class="text-xl font-mono mobile:text-lg font-bold text-slate-800">010401057235509</span>
+                        <button onclick="copyToClipboard('010401057235509')"
+                            class="text-brand-600 hover:text-brand-800 p-1 rounded hover:bg-brand-100 transition"
+                            title="Copy">
+                            <span class="mdi mdi-content-copy"></span>
+                        </button>
+                    </div>
+                    <p class="text-slate-700 font-medium text-sm">a.n. Adinda Maretta Pendani</p>
+
+                    <div
+                        class="mt-4 flex flex-col gap-1 text-xs text-brand-700 bg-white/50 p-3 rounded-lg border border-brand-100">
+                        <p class="flex items-center gap-1"><span
+                                class="mdi mdi-check-circle-outline text-green-600"></span> Minimal DP: <span
+                                class="font-bold">Rp 300.000</span></p>
+                        <p class="flex items-center gap-1"><span class="mdi mdi-clock-outline text-amber-600"></span>
+                            Pelunasan: <span class="font-bold">Maksimal H-7</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Area -->
+        <form id="orderForm" class="p-6 space-y-6" onsubmit="handleSubmit(event)">
+
+            <!-- Section: Personal Info -->
+            <div>
+                <h4 class="text-slate-400 font-medium text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="mdi mdi-account-details"></span> Detail Pemesan
+                </h4>
+                <div class="space-y-4">
+                    <!-- Nama -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nama CPW dan CPP</label>
+                        <input type="text" name="nama" required
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                            placeholder="Contoh: Rina & Budi">
+                    </div>
+                    <!-- No HP -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nomor WhatsApp</label>
+                        <input type="tel" name="whatsapp" required
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                            placeholder="0812...">
+                    </div>
+                    <!-- Instagram -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Akun Instagram</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-3 text-slate-400">@</span>
+                            <input type="text" name="instagram"
+                                class="form-input w-full pl-8 pr-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                                placeholder="username">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Section: Event Info -->
+            <div>
+                <h4 class="text-slate-400 font-medium text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="mdi mdi-calendar-clock"></span> Detail Acara
+                </h4>
+                <div class="space-y-4">
+                    <!-- Tanggal -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="group col-span-2 sm:col-span-1">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Event</label>
+                            <input type="date" name="tanggal" required
+                                class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                        <div class="group col-span-2 sm:col-span-1">
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Jam Acara Mulai</label>
+                            <input type="time" name="jam" required
+                                class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50">
+                        </div>
+                    </div>
+
+                    <!-- NEW: Jumlah Undangan -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jumlah Undangan</label>
+                        <input type="number" name="jumlah_undangan" min="0"
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                            placeholder="Contoh: 500">
+                    </div>
+
+                    <!-- Alamat Text -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Alamat / Lokasi Event</label>
+                        <textarea name="alamat" id="alamat-input" required rows="3"
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                            placeholder="Lengkap dengan nama gedung/venue..."></textarea>
+                    </div>
+
+                    <!-- NEW: Map & Search (Leaflet) -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Peta Lokasi <span
+                                class="text-xs text-slate-500 font-normal">(Cari di kaca pembesar atau klik
+                                peta)</span></label>
+
+                        <div id="map" class="h-64 w-full rounded-lg border border-slate-200 shadow-sm z-0 relative">
+                        </div>
+
+                        <!-- Hidden Inputs for Lat/Long -->
+                        <input type="hidden" name="latitude" id="lat">
+                        <input type="hidden" name="longitude" id="long">
+                        <input type="hidden" name="maps_url" id="maps_url">
+
+                        <div id="location-display"
+                            class="mt-2 text-xs text-brand-700 bg-brand-50 p-2 rounded hidden flex items-center gap-2">
+                            <span class="mdi mdi-map-marker text-red-500"></span>
+                            <span id="loc-text" class="font-mono"></span>
+                            <span class="text-slate-400 ml-auto italic">Terpilih</span>
+                        </div>
+
+                        <div class="mt-2 flex justify-end">
+                            <button type="button" onclick="locateUser()"
+                                class="text-xs flex items-center gap-1 text-brand-600 hover:text-brand-800 font-medium px-2 py-1 rounded hover:bg-brand-50 transition">
+                                <span class="mdi mdi-crosshairs-gps"></span> Gunakan Lokasi Saya
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Section: Package Selection -->
+            <div>
+                <h4 class="text-slate-400 font-medium text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="mdi mdi-package-variant-closed"></span> Pilih Paket
+                </h4>
+
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-slate-700">Basic Package</label>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="radio" name="paket" value="Basic 2 Jam - 1.000.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500" required>
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-slate-900">2 Jam</span>
+                                <span class="block text-xs text-slate-500">Cocok untuk acara singkat</span>
+                            </span>
+                            <span class="font-bold text-slate-700">Rp 1.000k</span>
+                        </label>
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="radio" name="paket" value="Basic 3 Jam - 1.250.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-slate-900">3 Jam</span>
+                            </span>
+                            <span class="font-bold text-slate-700">Rp 1.250k</span>
+                        </label>
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                            <input type="radio" name="paket" value="Basic 4 Jam - 1.500.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-slate-900">4 Jam</span>
+                            </span>
+                            <span class="font-bold text-slate-700">Rp 1.500k</span>
+                        </label>
+                    </div>
+
+                    <label class="block text-sm font-medium text-slate-700 mt-4">Premium Package</label>
+                    <div class="grid grid-cols-1 gap-2">
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-brand-200 bg-brand-50/50 cursor-pointer hover:bg-brand-50 transition-colors ring-1 ring-transparent hover:ring-brand-300">
+                            <input type="radio" name="paket" value="Premium 2 Jam - 1.700.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-brand-900">2 Jam <span
+                                        class="text-[10px] bg-brand-600 text-white px-1.5 py-0.5 rounded ml-1">POPULAR</span></span>
+                            </span>
+                            <span class="font-bold text-brand-700">Rp 1.700k</span>
+                        </label>
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-brand-200 bg-brand-50/50 cursor-pointer hover:bg-brand-50 transition-colors">
+                            <input type="radio" name="paket" value="Premium 3 Jam - 2.000.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-brand-900">3 Jam</span>
+                            </span>
+                            <span class="font-bold text-brand-700">Rp 2.000k</span>
+                        </label>
+                        <label
+                            class="relative flex items-center p-3 rounded-lg border border-brand-200 bg-brand-50/50 cursor-pointer hover:bg-brand-50 transition-colors">
+                            <input type="radio" name="paket" value="Premium 4 Jam - 2.500.000"
+                                class="h-4 w-4 text-brand-600 border-slate-300 focus:ring-brand-500">
+                            <span class="ml-3 flex-1 flex flex-col">
+                                <span class="block text-sm font-medium text-brand-900">4 Jam</span>
+                            </span>
+                            <span class="font-bold text-brand-700">Rp 2.500k</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Section: Preferences -->
+            <div>
+                <h4 class="text-slate-400 font-medium text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="mdi mdi-image-filter-frames"></span> Preferensi Foto
+                </h4>
+                <div class="space-y-4">
+                    <!-- Jenis Foto -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Jenis Layout Foto</label>
+                        <select name="jenis_foto"
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50">
+                            <option value="Photostrip 3x2">Photostrip 3x2</option>
+                            <option value="4R 2">Ukuran 4R (2 pose)</option>
+                        </select>
+                    </div>
+                    <!-- Masukan Konsep -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Request Konsep (Optional)</label>
+                        <input type="text" name="konsep"
+                            class="form-input w-full px-4 py-3 rounded-lg border border-slate-200 text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 bg-slate-50 placeholder-slate-400"
+                            placeholder="Misal: Tema Rustic, Floral...">
+                    </div>
+                    <!-- Upload Template -->
+                    <div class="group">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Upload Referensi Template
+                            (Optional)</label>
+                        <label
+                            class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <span class="mdi mdi-cloud-upload text-3xl text-slate-400 mb-2"></span>
+                                <p class="text-sm text-slate-500"><span class="font-semibold">Click to upload</span></p>
+                                <p class="text-xs text-slate-500 pt-1">SVG, PNG, JPG (MAX. 5MB)</p>
+                            </div>
+                            <input id="file-template" type="file" class="hidden" accept="image/*"
+                                onchange="previewFile(this, 'preview-template')">
+                        </label>
+                        <div id="preview-template" class="mt-2 text-xs text-slate-600 hidden flex items-center gap-2">
+                            <span class="mdi mdi-check-circle text-green-500"></span> File chosen
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Section: Payment Proof -->
+            <div>
+                <h4 class="text-slate-400 font-medium text-xs uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="mdi mdi-receipt-text"></span> Bukti Pembayaran
+                </h4>
+                <div class="group">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Upload Bukti Transfer DP <span
+                            class="text-red-500">*</span></label>
+                    <label
+                        class="flex flex-col items-center justify-center w-full h-40 border-2 border-brand-200 border-dashed rounded-lg cursor-pointer bg-brand-50/30 hover:bg-brand-50 transition">
+                        <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                            <span class="mdi mdi-camera-plus text-4xl text-brand-400 mb-2"></span>
+                            <p class="text-sm text-slate-500"><span class="font-semibold">Click to upload</span> proof
+                            </p>
+                        </div>
+                        <input id="file-proof" type="file" class="hidden" accept="image/*" required
+                            onchange="previewFile(this, 'preview-proof')">
+                    </label>
+                    <div id="preview-proof" class="mt-2 text-xs text-slate-600 hidden flex items-center gap-2">
+                        <span class="mdi mdi-check-circle text-green-500"></span> File chosen
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-4">
+                <button type="submit" id="submit-btn"
+                    class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 px-4 rounded-xl shadow-lg shadow-brand-500/30 hover:shadow-brand-600/40 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span class="mdi mdi-send"></span> Kirim Order
+                </button>
+            </div>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="bg-slate-50 p-4 text-center border-t border-slate-100">
+            <p class="text-xs text-slate-400 uppercase tracking-widest">Kira-Kira Memories &copy; 2026</p>
+        </div>
+    </div>
+
+    <!-- Processing Modal -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/80 hidden items-center justify-center z-[1000] backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-2xl max-w-sm w-full mx-4 text-center shadow-2xl">
+            <div id="modal-loading">
+                <div class="animate-spin text-brand-600 mb-4 inline-block">
+                    <span class="mdi mdi-loading mdi-48px"></span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Processing Order...</h3>
+                <p class="text-slate-500">Please wait while we secure your date.</p>
+            </div>
+            <div id="modal-success" class="hidden">
+                <div class="text-green-500 mb-4 inline-block">
+                    <span class="mdi mdi-check-circle mdi-48px"></span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Order Received!</h3>
+                <p class="text-slate-500 mb-6">Thank you. We have received your order details.</p>
+                <button onclick="closeModal()"
+                    class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-lg transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS & Geocoder -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+    <script>
+        // --- Leaflet Map with Geocoder ---
+        let map;
+        let marker;
+
+        const defaultLat = -6.175392;
+        const defaultLng = 106.827153;
+
+        // Initialize Map
+        map = L.map('map').setView([defaultLat, defaultLng], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add Geocoder Control (Search Bar)
+        const geocoder = L.Control.geocoder({
+            defaultMarkGeocode: false
+        })
+            .on('markgeocode', function (e) {
+                const bbox = e.geocode.bbox;
+                const poly = L.polygon([
+                    bbox.getSouthEast(),
+                    bbox.getNorthEast(),
+                    bbox.getNorthWest(),
+                    bbox.getSouthWest()
+                ]);
+                map.fitBounds(poly.getBounds());
+
+                updateMarker(e.geocode.center.lat, e.geocode.center.lng);
+
+                // Optional: Update address text if found
+                const addrInput = document.getElementById('alamat-input');
+                if (e.geocode.name) {
+                    // If the user hasn't typed much, suggestion to replace (simple logic)
+                    if (addrInput.value.length < 5) {
+                        addrInput.value = e.geocode.name;
+                    }
+                }
+            })
+            .addTo(map);
+
+        // Click to Pin
+        map.on('click', function (e) {
+            updateMarker(e.latlng.lat, e.latlng.lng);
+        });
+
+        function updateMarker(lat, lng) {
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map);
+            }
+
+            // Update hidden inputs
+            document.getElementById('lat').value = lat;
+            document.getElementById('long').value = lng;
+            document.getElementById('maps_url').value = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+            // Update Visuals
+            document.getElementById('location-display').classList.remove('hidden');
+            document.getElementById('loc-text').textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+            // map.flyTo([lat, lng], 16); 
+            // Avoid FlyTo if search interaction feels janky, but typically ok.
+        }
+
+        function locateUser() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        updateMarker(lat, lng);
+                        map.setView([lat, lng], 16);
+                    },
+                    (error) => {
+                        alert("Tidak dapat mengambil lokasi. Pastikan GPS aktif dan browser diizinkan.");
+                    }
+                );
+            } else {
+                alert("Browser tidak mendukung geolokasi.");
+            }
+        }
+
+        // Fix map redraw issues when resizing window
+        window.addEventListener('resize', () => {
+            map.invalidateSize();
+        });
+
+
+        // --- Existing Logic ---
+
+        // Copy to Clipboard Function
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('button[title="Copy"]');
+                const originalIcon = btn.innerHTML;
+                btn.innerHTML = '<span class="mdi mdi-check text-green-600"></span>';
+                setTimeout(() => {
+                    btn.innerHTML = '<span class="mdi mdi-content-copy"></span>';
+                }, 2000);
+            });
+        }
+
+        // File Preview
+        function previewFile(input, previewId) {
+            const previewEl = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                previewEl.classList.remove('hidden');
+                previewEl.innerHTML = `<span class="mdi mdi-check-circle text-green-500"></span> ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+            } else {
+                previewEl.classList.add('hidden');
+            }
+        }
+
+        // File to Base64 (Promise)
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result.split(',')[1]); // remove data:image/...;base64,
+            reader.onerror = error => reject(error);
+        });
+
+        // Handle Submit
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const submitBtn = document.getElementById('submit-btn');
+            const modal = document.getElementById('modal');
+            const modalLoading = document.getElementById('modal-loading');
+            const modalSuccess = document.getElementById('modal-success');
+
+            // 1. Show Loading State
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            try {
+                // 2. Gather Data manually to handle files properly
+                const formData = new FormData(form);
+
+                // Process Files
+                let templateBase64 = '';
+                const fileTemplate = document.getElementById('file-template').files[0];
+                if (fileTemplate) {
+                    templateBase64 = await toBase64(fileTemplate);
+                }
+
+                let proofBase64 = '';
+                const fileProof = document.getElementById('file-proof').files[0];
+                if (fileProof) {
+                    proofBase64 = await toBase64(fileProof);
+                }
+
+                // Construct Payload Object
+                const payload = {
+                    nama: formData.get('nama'),
+                    whatsapp: formData.get('whatsapp'),
+                    instagram: formData.get('instagram'),
+                    tanggal: formData.get('tanggal'),
+                    jam: formData.get('jam'),
+                    jumlah_undangan: formData.get('jumlah_undangan'),
+                    alamat: formData.get('alamat'),
+                    lokasi_peta: {
+                        lat: formData.get('latitude'),
+                        long: formData.get('longitude'),
+                        maps_url: formData.get('maps_url')
+                    },
+                    paket: formData.get('paket'),
+                    jenis_foto: formData.get('jenis_foto'),
+                    konsep: formData.get('konsep'),
+                    file_template: {
+                        name: fileTemplate ? fileTemplate.name : '',
+                        type: fileTemplate ? fileTemplate.type : '',
+                        data: templateBase64
+                    },
+                    file_proof: {
+                        name: fileProof ? fileProof.name : '',
+                        type: fileProof ? fileProof.type : '',
+                        data: proofBase64
+                    },
+                    submittedAt: new Date().toISOString()
+                };
+
+                console.log('ORDER PAYLOAD READY FOR GAS:', payload);
+
+                // --- SEND TO GOOGLE APPS SCRIPT ---
+                const GAS_URL = "https://script.google.com/macros/s/AKfycbzEI6ebVuzbkgsJdbBGIrpMW2IX5328f4YBTSnbFCkKSWgwliotLzXatm5pf1IUd70j/exec";
+
+                const response = await fetch(GAS_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                });
+
+                // Try to parse JSON response to catch GAS-side errors
+                try {
+                    const result = await response.json();
+                    if (result.status === "error") {
+                        throw new Error(result.message);
+                    }
+                    console.log("Success:", result);
+                } catch (jsonErr) {
+                    console.warn("Could not parse JSON (likely CORS restriction), assuming success if status 200.", jsonErr);
+                    // If response.ok was true, we assume it worked even if we can't read the body due to CORS
+                    if (!response.ok) {
+                        throw new Error("Network response was not ok");
+                    }
+                }
+
+                // 3. Show Success & WhatsApp Link
+                modalLoading.classList.add('hidden');
+                modalSuccess.classList.remove('hidden');
+
+                // Prepare WhatsApp URL
+                const nama = formData.get('nama');
+                const tanggal = formData.get('tanggal');
+                const adminPhone = "6289655652020";
+                const message = `Hai Kak Aku sudah Konfirmasi Pembayaran ya Atas nama ${nama} untuk tanggal ${tanggal} Terima Kasih`;
+                const waUrl = `https://wa.me/${adminPhone}?text=${encodeURIComponent(message)}`;
+
+                // Update Modal Content to Redirect
+                const modalBody = document.getElementById('modal-success');
+                modalBody.innerHTML = `
+                    <div class="text-green-500 mb-4 inline-block">
+                        <span class="mdi mdi-check-circle mdi-48px"></span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Order Diterima!</h3>
+                    <p class="text-slate-500 mb-6">Data berhasil masuk. Silahkan konfirmasi ke admin via WhatsApp.</p>
+                    <a href="${waUrl}" target="_blank" onclick="setTimeout(() => window.location.reload(), 2000)"
+                        class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition mb-3 flex items-center justify-center gap-2">
+                        <span class="mdi mdi-whatsapp text-xl"></span>
+                        Konfirmasi WA Sekarang
+                    </a>
+                    <button onclick="window.location.reload()" class="text-slate-400 hover:text-slate-600 text-sm underline">Tutup & Refresh</button>
+                `;
+
+                // Optional: Auto-redirect after a short delay (might be blocked by popup blockers)
+                // setTimeout(() => window.open(waUrl, '_blank'), 1500);
+
+            } catch (error) {
+                console.error('Error processing form:', error);
+                alert('There was an error processing your order. Please try again.');
+                modal.classList.add('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            // Reset modal state
+            document.getElementById('modal-loading').classList.remove('hidden');
+            document.getElementById('modal-success').classList.add('hidden');
+        }
+    </script>
+</body>
+
+</html>
